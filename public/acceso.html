@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso y Registro | Agenda Canina</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/publico.css">
+</head>
+<body>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <a href="/" class="marca">Agenda Canina</a>
+      <nav class="navegacion-principal" aria-label="Navegación secundaria">
+        <a href="/" class="enlace-nav">Volver al inicio</a>
+        <a href="/cita.html" class="enlace-nav">Cancelar una cita</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="contenedor-estrecho">
+
+      <!-- Selector de modo -->
+      <div class="barra-pestanas" role="tablist" aria-label="Opciones de acceso">
+        <button type="button" class="boton-pestana activo" role="tab" aria-selected="true" data-objetivo="panel-login">
+          Iniciar sesión
+        </button>
+        <button type="button" class="boton-pestana" role="tab" aria-selected="false" data-objetivo="panel-registro-peluquero">
+          Soy Peluquero
+        </button>
+        <button type="button" class="boton-pestana" role="tab" aria-selected="false" data-objetivo="panel-registro-tutor">
+          Soy Tutor
+        </button>
+      </div>
+
+      <!-- Contenedor dinámico para mensajes de validación o error del servidor -->
+      <div id="mensaje-general" class="mensaje-estado panel-oculto" role="alert"></div>
+
+      <!-- ===================================================================
+           PANEL 1: INICIO DE SESIÓN (PELUQUERO O TUTOR)
+           =================================================================== -->
+      <section id="panel-login" class="tarjeta" aria-labelledby="titulo-login">
+        <h1 id="titulo-login" class="titulo-seccion">Iniciar sesión</h1>
+        <p class="subtitulo-seccion">Ingresa a tu panel de peluquería o administra las reservas de tus mascotas.</p>
+
+        <form id="form-login" novalidate>
+          <div class="grupo-campo">
+            <label for="login-rol">Tipo de cuenta</label>
+            <select id="login-rol" name="rol" required>
+              <option value="peluquero">Peluquero / Dueño de local</option>
+              <option value="tutor">Tutor de mascota</option>
+            </select>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="login-email">Correo electrónico</label>
+            <input type="email" id="login-email" name="email" placeholder="ejemplo@correo.cl" maxlength="100" required>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" name="password" minlength="8" maxlength="64" required>
+          </div>
+
+          <button type="submit" class="boton boton-primario" style="width: 100%;">Ingresar</button>
+        </form>
+      </section>
+
+      <!-- ===================================================================
+           PANEL 2: REGISTRO DE PELUQUERO + CALIBRACIÓN INICIAL
+           =================================================================== -->
+      <section id="panel-registro-peluquero" class="tarjeta panel-oculto" aria-labelledby="titulo-reg-peluquero">
+        <h1 id="titulo-reg-peluquero" class="titulo-seccion">Crear cuenta de peluquero</h1>
+        <p class="subtitulo-seccion">Configura tu local y calibra tus tiempos base de atención.</p>
+
+        <form id="form-registro-peluquero" novalidate>
+          <h2 class="subtitulo-formulario">1. Tus datos personales</h2>
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="pel-nombre">Nombre</label>
+              <input type="text" id="pel-nombre" name="nombre" minlength="2" maxlength="50" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="pel-apellido">Apellido</label>
+              <input type="text" id="pel-apellido" name="apellido" minlength="2" maxlength="50" required>
+            </div>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="pel-email">Correo electrónico</label>
+              <input type="email" id="pel-email" name="email" placeholder="contacto@tupeluqueria.cl" maxlength="100" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="pel-password">Contraseña</label>
+              <input type="password" id="pel-password" name="password" minlength="8" maxlength="64" required>
+              <span class="ayuda-campo">Mínimo 8 caracteres, con al menos 1 letra y 1 número.</span>
+            </div>
+          </div>
+
+          <hr class="separador-formulario">
+          <h2 class="subtitulo-formulario">2. Datos del establecimiento fijo</h2>
+
+          <div class="grupo-campo">
+            <label for="pel-local">Nombre del local o emprendimiento</label>
+            <input type="text" id="pel-local" name="nombre_local" placeholder="Ej. Peluquería Canina Huellitas" minlength="3" maxlength="80" required>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="pel-slug">Enlace personalizado de tu agenda</label>
+            <input type="text" id="pel-slug" name="slug_url" placeholder="peluqueria-huellitas" minlength="3" maxlength="50" required>
+            <span class="ayuda-campo">Solo letras minúsculas, números y guiones. Será tu link público.</span>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="pel-region">Región</label>
+              <select id="pel-region" name="region_id" required>
+                <option value="">Selecciona una región...</option>
+              </select>
+            </div>
+            <div class="grupo-campo">
+              <label for="pel-comuna">Comuna</label>
+              <select id="pel-comuna" name="comuna_id" disabled required>
+                <option value="">Primero elige región...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="pel-direccion">Calle y número</label>
+              <input type="text" id="pel-direccion" name="direccion" placeholder="Ej. Av. Libertad 450, Local 2" maxlength="120" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="pel-telefono">Teléfono móvil / WhatsApp</label>
+              <input type="tel" id="pel-telefono" name="telefono" placeholder="+56 9 8765 4321" required>
+            </div>
+          </div>
+
+          <hr class="separador-formulario">
+          <h2 class="subtitulo-formulario">3. Calibración de tus tiempos de trabajo</h2>
+
+          <div class="grupo-campo">
+            <label for="pel-velocidad">¿Cómo realizas habitualmente los baños y cortes?</label>
+            <select id="pel-velocidad" name="factor_velocidad" required>
+              <option value="0.75">Trabajo con ayudante (baño y secado en paralelo — más rápido)</option>
+              <option value="1.00" selected>Trabajo solo a ritmo estándar</option>
+              <option value="1.15">Trabajo solo con enfoque detallista o de exposición (más pausado)</option>
+            </select>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="pel-experiencia">Experiencia con mantos complejos (pelo largo, rizado o doble manto)</label>
+            <select id="pel-experiencia" name="experiencia_mantos" required>
+              <option value="consolidada" selected>Consolidada (tiempos estándar en deslanado y cortes)</option>
+              <option value="en_desarrollo">En desarrollo (agregar +15 a +30 min de resguardo en mantos complejos)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="boton boton-primario" style="width: 100%;">Crear mi cuenta y configurar agenda</button>
+        </form>
+      </section>
+
+      <!-- ===================================================================
+           PANEL 3: REGISTRO DE TUTOR DE MASCOTA
+           =================================================================== -->
+      <section id="panel-registro-tutor" class="tarjeta panel-oculto" aria-labelledby="titulo-reg-tutor">
+        <h1 id="titulo-reg-tutor" class="titulo-seccion">Crear cuenta de tutor</h1>
+        <p class="subtitulo-seccion">Guarda el perfil de tus mascotas y gestiona tus reservas fácilmente.</p>
+
+        <form id="form-registro-tutor" novalidate>
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="tut-nombre">Nombre</label>
+              <input type="text" id="tut-nombre" name="nombre" minlength="2" maxlength="50" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="tut-apellido">Apellido</label>
+              <input type="text" id="tut-apellido" name="apellido" minlength="2" maxlength="50" required>
+            </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="tut-telefono">Teléfono móvil</label>
+            <input type="tel" id="tut-telefono" name="telefono" placeholder="+56 9 8765 4321" required>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="tut-email">Correo electrónico</label>
+            <input type="email" id="tut-email" name="email" placeholder="tu.correo@ejemplo.cl" maxlength="100" required>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="tut-password">Contraseña</label>
+            <input type="password" id="tut-password" name="password" minlength="8" maxlength="64" required>
+            <span class="ayuda-campo">Mínimo 8 caracteres, con al menos 1 letra y 1 número.</span>
+          </div>
+
+          <button type="submit" class="boton boton-primario" style="width: 100%;">Registrarme como tutor</button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>Agenda Canina — Prototipo de sistema de gestión de citas para peluquería canina.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/acceso.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel del Peluquero | Agenda Canina</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/paneles.css">
+</head>
+<body>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <a href="/" class="marca">Agenda Canina</a>
+      <nav class="navegacion-principal" aria-label="Navegación del panel">
+        <a id="enlace-ver-perfil-publico" href="/local.html" class="enlace-nav" target="_blank" rel="noopener">
+          Ver mi página pública
+        </a>
+        <button type="button" id="btn-cerrar-sesion" class="boton boton-sutil" style="padding: 0.45rem 0.9rem;">
+          Cerrar sesión
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="cabecera-panel">
+    <div class="contenedor cabecera-panel-contenido">
+      <div>
+        <h1 id="titulo-bienvenida-peluquero">Panel de Gestión</h1>
+        <p id="subtitulo-local-peluquero" class="subtexto-panel">Cargando datos de tu establecimiento...</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="contenedor">
+
+    <!-- Barra para copiar enlace público -->
+    <aside class="barra-enlace-publico" aria-label="Enlace público para clientes">
+      <div>
+        <span class="subtexto-panel">Comparte este enlace para que tus clientes agenden: </span>
+        <span id="url-publica-texto" class="texto-url-publica">—</span>
+      </div>
+      <button type="button" id="btn-copiar-enlace-local" class="boton boton-primario" style="padding: 0.5rem 1rem; font-size: 0.88rem;">
+        Copiar enlace
+      </button>
+    </aside>
+
+    <!-- Mensajes de estado -->
+    <div id="mensaje-panel-peluquero" class="mensaje-estado seccion-ocultable" role="alert"></div>
+
+    <!-- Navegación por pestañas -->
+    <nav class="pestanas-panel" role="tablist" aria-label="Secciones del panel del peluquero">
+      <button type="button" class="tab-panel activo" role="tab" aria-selected="true" data-seccion="sec-agenda">
+        Mi Agenda
+      </button>
+      <button type="button" class="tab-panel" role="tab" aria-selected="false" data-seccion="sec-horarios-calibracion">
+        Horarios y Calibración
+      </button>
+      <button type="button" class="tab-panel" role="tab" aria-selected="false" data-seccion="sec-local-servicios">
+        Mi Local y Servicios
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         SECCIÓN 1: AGENDA DIARIA DE CITAS
+         ===================================================================== -->
+    <section id="sec-agenda" aria-labelledby="titulo-sec-agenda">
+      <div class="barra-filtro-agenda">
+        <div>
+          <h2 id="titulo-sec-agenda" style="font-size: 1.25rem;">Citas programadas</h2>
+          <p class="subtexto-panel">Revisa las alertas técnicas de cada mascota y registra observaciones al finalizar.</p>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="filtro-fecha-agenda">Fecha a consultar</label>
+          <input type="date" id="filtro-fecha-agenda">
+        </div>
+      </div>
+
+      <div id="contenedor-lista-citas" class="lista-tarjetas-panel">
+        <article class="tarjeta">
+          <p>Cargando citas del día...</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: JORNADA LABORAL Y CALIBRACIÓN DE TIEMPOS
+         ===================================================================== -->
+    <section id="sec-horarios-calibracion" class="seccion-ocultable" aria-labelledby="titulo-sec-horarios">
+      <div class="grilla-panel-dos">
+
+        <!-- Tarjeta izquierda: Jornada estándar -->
+        <article class="tarjeta">
+          <h2 id="titulo-sec-horarios" style="font-size: 1.15rem; margin-bottom: 0.85rem;">Jornada laboral estándar</h2>
+          <form id="form-horarios-peluquero" novalidate>
+            <div class="grilla-panel-dos">
+              <div class="grupo-campo">
+                <label for="hora-apertura">Hora de apertura</label>
+                <input type="time" id="hora-apertura" name="hora_apertura" value="09:00" required>
+              </div>
+              <div class="grupo-campo">
+                <label for="hora-cierre">Hora de cierre</label>
+                <input type="time" id="hora-cierre" name="hora_cierre" value="18:30" required>
+              </div>
+            </div>
+
+            <div class="grilla-panel-dos">
+              <div class="grupo-campo">
+                <label for="colacion-inicio">Inicio de colación</label>
+                <input type="time" id="colacion-inicio" name="colacion_inicio" value="13:30">
+              </div>
+              <div class="grupo-campo">
+                <label for="colacion-fin">Fin de colación</label>
+                <input type="time" id="colacion-fin" name="colacion_fin" value="14:30">
+              </div>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="anticipacion-horas">Horas mínimas de anticipación (reservas y cancelaciones)</label>
+              <input type="number" id="anticipacion-horas" name="anticipacion_min_horas" min="1" max="48" value="2" required>
+            </div>
+
+            <button type="submit" class="boton boton-primario">Guardar jornada</button>
+          </form>
+        </article>
+
+        <!-- Tarjeta derecha: Calibración de velocidad y experiencia -->
+        <article class="tarjeta">
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.85rem;">Calibración de la calculadora</h2>
+          <form id="form-calibracion-peluquero" novalidate>
+            <div class="grupo-campo">
+              <label for="config-velocidad">Modalidad y ritmo de atención</label>
+              <select id="config-velocidad" name="factor_velocidad" required>
+                <option value="0.75">Con ayudante (baño y secado en paralelo)</option>
+                <option value="1.00">Trabajo solo a ritmo estándar</option>
+                <option value="1.15">Trabajo solo con enfoque detallista</option>
+              </select>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="config-experiencia">Experiencia en mantos largos, rizados o doble capa</label>
+              <select id="config-experiencia" name="experiencia_mantos" required>
+                <option value="consolidada">Consolidada (tiempos base estándar)</option>
+                <option value="en_desarrollo">En desarrollo (+15 a +30 min extra en mantos complejos)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="boton boton-primario">Actualizar calibración</button>
+          </form>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 3: DATOS DEL LOCAL Y CATÁLOGO DE SERVICIOS
+         ===================================================================== -->
+    <section id="sec-local-servicios" class="seccion-ocultable" aria-labelledby="titulo-sec-servicios">
+      <article class="tarjeta" style="margin-bottom: 1.5rem;">
+        <h2 id="titulo-sec-servicios" style="font-size: 1.15rem; margin-bottom: 0.85rem;">Agregar nuevo servicio</h2>
+        <form id="form-nuevo-servicio" novalidate>
+          <div class="grilla-panel-dos">
+            <div class="grupo-campo">
+              <label for="serv-nombre">Nombre del servicio</label>
+              <input type="text" id="serv-nombre" name="nombre" placeholder="Ej. Deslanado profundo o Corte de uñas" maxlength="70" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="serv-precio">Precio referencial base ($ CLP)</label>
+              <input type="number" id="serv-precio" name="precio_referencial_base" min="1000" step="500" placeholder="15000" required>
+            </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="serv-descripcion">Descripción breve</label>
+            <input type="text" id="serv-descripcion" name="descripcion" placeholder="Qué incluye este servicio para el tutor" maxlength="180" required>
+          </div>
+
+          <div class="grilla-panel-dos">
+            <div class="grupo-campo">
+              <label for="serv-tipo-calculo">Modalidad de cálculo de tiempo</label>
+              <select id="serv-tipo-calculo" name="usa_matriz_completa" required>
+                <option value="true">Usa calculadora completa (Tamaño × Tipo de Manto)</option>
+                <option value="false">Servicio rápido con duración fija en minutos</option>
+              </select>
+            </div>
+
+            <div class="grupo-campo" id="grupo-duracion-fija" style="display: none;">
+              <label for="serv-duracion-fija">Duración fija (minutos)</label>
+              <input type="number" id="serv-duracion-fija" name="duracion_fija_min" min="5" max="120" step="5" value="15">
+            </div>
+          </div>
+
+          <button type="submit" class="boton boton-primario">Agregar servicio al catálogo</button>
+        </form>
+      </article>
+
+      <h3 style="font-size: 1.1rem; margin-bottom: 0.85rem;">Mis servicios configurados</h3>
+      <div id="contenedor-servicios-peluquero" class="lista-tarjetas-panel">
+        <article class="tarjeta"><p>Cargando servicios...</p></article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>Agenda Canina — Panel profesional.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/panel-peluquero.js"></script>
+</body>
+</html>

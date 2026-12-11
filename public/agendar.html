@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendar Hora | Agenda Canina</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/publico.css">
+</head>
+<body>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <a href="/" class="marca">Agenda Canina</a>
+      <nav class="navegacion-principal" aria-label="Navegación de reserva">
+        <a id="enlace-volver-local" href="/local.html" class="enlace-nav">Volver al perfil del local</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div id="mensaje-agendar" class="mensaje-estado panel-oculto" style="margin-top: 1.5rem;" role="alert"></div>
+
+    <form id="form-agendar" class="disposicion-agendamiento" novalidate>
+
+      <!-- Columna izquierda: 4 pasos del asistente -->
+      <div>
+
+        <!-- PASO 1: SELECCIÓN DE SERVICIO -->
+        <section class="tarjeta paso-agendar" aria-labelledby="titulo-paso-1">
+          <div class="encabezado-paso">
+            <span class="numero-paso">1</span>
+            <h2 id="titulo-paso-1">Elige el servicio</h2>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="select-servicio">Servicio disponible en este local</label>
+            <select id="select-servicio" name="servicio_id" required>
+              <option value="">Cargando servicios...</option>
+            </select>
+            <span id="descripcion-servicio-activa" class="ayuda-campo"></span>
+          </div>
+        </section>
+
+        <!-- PASO 2: FICHA DE LA MASCOTA (CALCULADORA) -->
+        <section class="tarjeta paso-agendar" aria-labelledby="titulo-paso-2">
+          <div class="encabezado-paso">
+            <span class="numero-paso">2</span>
+            <h2 id="titulo-paso-2">Características de tu mascota</h2>
+          </div>
+
+          <!-- Bloque visible solo si el tutor inició sesión y tiene perros guardados -->
+          <div id="bloque-mascotas-guardadas" class="grupo-campo panel-oculto">
+            <label for="select-mascota-guardada">Mis mascotas guardadas</label>
+            <select id="select-mascota-guardada">
+              <option value="">Ingresar datos de una mascota nueva...</option>
+            </select>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="mascota-nombre">Nombre del perro</label>
+              <input type="text" id="mascota-nombre" name="mascota_nombre" placeholder="Ej. Toby" minlength="2" maxlength="40" required>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="mascota-raza-select">Raza</label>
+              <select id="mascota-raza-select" name="raza_id" required>
+                <option value="">Selecciona una raza...</option>
+                <option value="otra">Mestizo / Otra raza</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Campo libre visible si selecciona "Mestizo / Otra raza" -->
+          <div id="grupo-raza-libre" class="grupo-campo panel-oculto">
+            <label for="mascota-raza-texto">Especifica la raza o mezcla</label>
+            <input type="text" id="mascota-raza-texto" name="mascota_raza" placeholder="Ej. Mestizo tamaño mediano" maxlength="60">
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="mascota-tamano">Tamaño aproximado</label>
+              <select id="mascota-tamano" name="tamano" required>
+                <option value="mini">Mini (hasta 5 kg - Chihuahua, Yorkshire)</option>
+                <option value="pequeno">Pequeño (5 a 10 kg - Shih Tzu, Pug, Maltés)</option>
+                <option value="mediano" selected>Mediano (10 a 22 kg - Cocker, Beagle, Poodle mediano)</option>
+                <option value="grande">Grande (22 a 38 kg - Golden, Labrador, Pastor Alemán)</option>
+                <option value="gigante">Gigante (más de 38 kg - Bernés, Terranova, San Bernardo)</option>
+              </select>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="mascota-manto">Tipo de pelaje</label>
+              <select id="mascota-manto" name="tipo_manto" required>
+                <option value="corto">Pelo corto (liso, pegado al cuerpo)</option>
+                <option value="largo_liso">Pelo largo liso (caída continua, requiere cepillado)</option>
+                <option value="rizado">Pelo rizado / lanoso (tipo Poodle, Bichón)</option>
+                <option value="doble_manto">Doble manto / subpelo denso (Golden, Husky, Spitz)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="mascota-nudos">Estado actual del pelaje</label>
+              <select id="mascota-nudos" name="estado_manto" required>
+                <option value="sin_motas" selected>Sin motas (cepillado al día)</option>
+                <option value="motas_leves">Motas leves o muda abundante (pelecha)</option>
+                <option value="muy_anudado">Muy anudado / apelmazado</option>
+              </select>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="mascota-comportamiento">Comportamiento habitual</label>
+              <select id="mascota-comportamiento" name="comportamiento" required>
+                <option value="tranquilo" selected>Tranquilo (acostumbrado a la peluquería)</option>
+                <option value="nervioso">Nervioso / inquieto (requiere pausas)</option>
+                <option value="reactivo">Reactivo / difícil manejo (requiere máxima precaución)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASO 3: FECHA Y BLOQUE HORARIO DISPONIBLE -->
+        <section class="tarjeta paso-agendar" aria-labelledby="titulo-paso-3">
+          <div class="encabezado-paso">
+            <span class="numero-paso">3</span>
+            <h2 id="titulo-paso-3">Selecciona fecha y horario</h2>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="fecha-cita">Fecha de atención</label>
+            <input type="date" id="fecha-cita" name="fecha" required>
+          </div>
+
+          <div class="grupo-campo">
+            <label>Horas disponibles para la duración estimada</label>
+            <div id="contenedor-horarios" class="grilla-horarios" role="radiogroup" aria-label="Horarios disponibles">
+              <p class="ayuda-campo">Selecciona una fecha para ver los bloques libres.</p>
+            </div>
+            <input type="hidden" id="hora-inicio-seleccionada" name="hora_inicio" required>
+          </div>
+        </section>
+
+        <!-- PASO 4: DATOS DEL TUTOR Y NOTAS OPCIONALES -->
+        <section class="tarjeta paso-agendar" aria-labelledby="titulo-paso-4">
+          <div class="encabezado-paso">
+            <span class="numero-paso">4</span>
+            <h2 id="titulo-paso-4">Tus datos de contacto</h2>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="tutor-nombre">Nombre</label>
+              <input type="text" id="tutor-nombre" name="tutor_nombre" minlength="2" maxlength="50" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="tutor-apellido">Apellido</label>
+              <input type="text" id="tutor-apellido" name="tutor_apellido" minlength="2" maxlength="50" required>
+            </div>
+          </div>
+
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="tutor-email">Correo electrónico</label>
+              <input type="email" id="tutor-email" name="tutor_email" placeholder="tu.correo@ejemplo.cl" maxlength="100" required>
+            </div>
+            <div class="grupo-campo">
+              <label for="tutor-telefono">Teléfono móvil</label>
+              <input type="tel" id="tutor-telefono" name="tutor_telefono" placeholder="+56 9 8765 4321" required>
+            </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="notas-tutor">Notas o indicaciones para el peluquero (opcional)</label>
+            <textarea id="notas-tutor" name="notas_tutor" rows="3" maxlength="300" placeholder="Ej. Tiene miedo al secador fuerte, cuidar pequeña herida en el lomo o estilo de corte deseado..."></textarea>
+            <span class="ayuda-campo">Máximo 300 caracteres.</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Columna derecha: Resumen en vivo de la calculadora -->
+      <aside class="tarjeta resumen-calculadora" aria-label="Resumen estimado de la atención">
+        <h3>Estimación de tu atención</h3>
+
+        <div class="dato-calculo">
+          <span>Duración estimada:</span>
+          <span id="resumen-duracion" class="valor-destacado-tiempo">-- min</span>
+        </div>
+
+        <div class="dato-calculo">
+          <span>Valor referencial base:</span>
+          <strong id="resumen-precio">$--</strong>
+        </div>
+
+        <div class="dato-calculo">
+          <span>Bloque elegido:</span>
+          <strong id="resumen-horario">Por definir</strong>
+        </div>
+
+        <p class="nota-referencial">
+          El tiempo reservado protege la atención exclusiva de tu mascota. El pago se realiza presencialmente en el local al finalizar.
+        </p>
+
+        <button type="submit" class="boton boton-primario" style="width: 100%; margin-top: 1.1rem;">
+          Confirmar reserva
+        </button>
+      </aside>
+
+    </form>
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>Agenda Canina — Agendamiento inteligente para peluquería canina.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/agendar.js"></script>
+</body>
+</html>

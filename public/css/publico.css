@@ -1,0 +1,443 @@
+/* ==========================================================================
+   ESTILOS DE VISTAS PÚBLICAS - AGENDA CANINA
+   Portada principal, perfil de peluquería y asistente de reservas.
+   ========================================================================== */
+
+/* Sección principal de presentación (Hero) */
+.hero {
+  background: linear-gradient(180deg, var(--color-primario-suave) 0%, var(--color-fondo) 100%);
+  padding: 3.5rem 0 2.5rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.hero-contenido {
+  max-width: 720px;
+}
+
+.etiqueta-destacada {
+  display: inline-block;
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+  border: 1px solid var(--color-borde);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  color: var(--color-texto);
+}
+
+.hero p {
+  font-size: 1.08rem;
+  color: var(--color-texto-suave);
+  margin-bottom: 1.75rem;
+}
+
+.acciones-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* Secciones informativas de la portada */
+.seccion-inicio {
+  padding: 2.75rem 0 1rem;
+}
+
+.titulo-seccion {
+  font-size: 1.45rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-texto);
+}
+
+.subtitulo-seccion {
+  color: var(--color-texto-suave);
+  margin-bottom: 1.75rem;
+  max-width: 650px;
+}
+
+.grilla-caracteristicas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.tarjeta-caracteristica h3 {
+  font-size: 1.1rem;
+  color: var(--color-primario-oscuro);
+  margin-bottom: 0.5rem;
+}
+
+.tarjeta-caracteristica p {
+  font-size: 0.95rem;
+  color: var(--color-texto-suave);
+}
+
+/* Bloque de acceso rápido para tutores con código */
+.banner-tutores {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  padding: 1.75rem;
+  margin-top: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.banner-tutores-texto {
+  max-width: 600px;
+}
+
+.banner-tutores-texto h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+}
+
+.banner-tutores-texto p {
+  font-size: 0.95rem;
+  color: var(--color-texto-suave);
+}
+
+/* ==========================================================================
+   VISTAS DE ACCESO Y PERFIL PÚBLICO DEL LOCAL
+   ========================================================================== */
+
+.contenedor-estrecho {
+  max-width: 640px;
+  margin: 2.5rem auto;
+}
+
+/* Selector de pestañas (Login / Registro Peluquero / Registro Tutor) */
+.barra-pestanas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  background-color: var(--color-primario-suave);
+  padding: 0.35rem;
+  border-radius: var(--radio-borde);
+  margin-bottom: 1.5rem;
+}
+
+.boton-pestana {
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.65rem 0.5rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.boton-pestana.activo {
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+  box-shadow: 0 1px 4px rgba(30, 41, 59, 0.08);
+}
+
+.panel-oculto {
+  display: none;
+}
+
+/* Filas de dos columnas para campos emparejados (Nombre/Apellido, Región/Comuna) */
+.fila-dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .fila-dos-columnas,
+  .barra-pestanas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.separador-formulario {
+  border: none;
+  border-top: 1px solid var(--color-borde);
+  margin: 1.35rem 0;
+}
+
+.subtitulo-formulario {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primario-oscuro);
+  margin-bottom: 0.85rem;
+}
+
+.ayuda-campo {
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+/* Encabezado de la página pública del peluquero (local.html) */
+.cabecera-local {
+  background-color: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+  padding: 2.25rem 0;
+}
+
+.cabecera-local-grilla {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.datos-local h1 {
+  font-size: clamp(1.6rem, 3.5vw, 2.15rem);
+  color: var(--color-texto);
+  margin-bottom: 0.4rem;
+}
+
+.meta-local {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--color-texto-suave);
+  font-size: 0.95rem;
+}
+
+.caja-acciones-local {
+  background-color: var(--color-primario-suave);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  padding: 1.35rem;
+  min-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.enlace-discreto {
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+.enlace-discreto a {
+  color: var(--color-primario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlace-discreto a:hover {
+  text-decoration: underline;
+}
+
+/* Lista de servicios ofrecidos en local.html */
+.lista-servicios-publicos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.tarjeta-servicio {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tarjeta-servicio h3 {
+  font-size: 1.08rem;
+  color: var(--color-texto);
+}
+
+.tarjeta-servicio p {
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+}
+
+.pie-servicio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-borde);
+  font-size: 0.9rem;
+}
+
+.precio-referencial {
+  font-weight: 700;
+  color: var(--color-primario-oscuro);
+}
+
+.etiqueta-tipo-calculo {
+  font-size: 0.78rem;
+  background-color: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  color: var(--color-texto-suave);
+}
+
+/* ==========================================================================
+   ASISTENTE DE AGENDAMIENTO (agendar.html) Y COMPROBANTE (cita.html)
+   ========================================================================== */
+
+.disposicion-agendamiento {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .disposicion-agendamiento {
+    grid-template-columns: 1fr;
+  }
+}
+
+.paso-agendar {
+  margin-bottom: 1.5rem;
+}
+
+.encabezado-paso {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.numero-paso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+  color: var(--color-texto-inverso);
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.encabezado-paso h2 {
+  font-size: 1.15rem;
+  color: var(--color-texto);
+}
+
+/* Grilla de bloques horarios disponibles */
+.grilla-horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.boton-horario {
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.65rem 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-boton);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.boton-horario:hover {
+  border-color: var(--color-primario);
+  background-color: var(--color-primario-suave);
+}
+
+.boton-horario.seleccionado {
+  background-color: var(--color-primario);
+  color: var(--color-texto-inverso);
+  border-color: var(--color-primario);
+}
+
+/* Panel lateral fijo con el cálculo en vivo */
+.resumen-calculadora {
+  position: sticky;
+  top: 1.25rem;
+  background-color: var(--color-superficie);
+  border: 2px solid var(--color-primario-suave);
+}
+
+.resumen-calculadora h3 {
+  font-size: 1.05rem;
+  color: var(--color-primario-oscuro);
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.dato-calculo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.valor-destacado-tiempo {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.nota-referencial {
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+  background-color: var(--color-fondo);
+  padding: 0.65rem;
+  border-radius: 6px;
+  margin-top: 0.85rem;
+}
+
+/* Comprobante de cita y código destacado (cita.html) */
+.caja-codigo-reserva {
+  background-color: var(--color-primario-suave);
+  border: 1px dashed var(--color-primario);
+  border-radius: var(--radio-borde);
+  padding: 1.25rem;
+  text-align: center;
+  margin: 1.25rem 0;
+}
+
+.codigo-texto {
+  display: block;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-primario-oscuro);
+  margin: 0.35rem 0;
+}
+
+.lista-detalle-cita {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  margin: 1rem 0;
+}
+
+.lista-detalle-cita li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-borde);
+  padding-bottom: 0.45rem;
+}

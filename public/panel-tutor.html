@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Cuenta de Tutor | Agenda Canina</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/paneles.css">
+</head>
+<body>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <a href="/" class="marca">Agenda Canina</a>
+      <nav class="navegacion-principal" aria-label="Navegación del tutor">
+        <a href="/local.html?slug=demo-peluqueria" class="enlace-nav">Ir a peluquería demo</a>
+        <button type="button" id="btn-cerrar-sesion-tutor" class="boton boton-sutil" style="padding: 0.45rem 0.9rem;">
+          Cerrar sesión
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="cabecera-panel">
+    <div class="contenedor">
+      <h1 id="titulo-bienvenida-tutor">Mi Cuenta</h1>
+      <p class="subtexto-panel">Administra tus próximas horas reservadas y el perfil de tus mascotas.</p>
+    </div>
+  </section>
+
+  <main class="contenedor">
+
+    <div id="mensaje-panel-tutor" class="mensaje-estado seccion-ocultable" role="alert"></div>
+
+    <!-- Pestañas del tutor -->
+    <nav class="pestanas-panel" role="tablist" aria-label="Secciones de mi cuenta">
+      <button type="button" class="tab-panel activo" role="tab" aria-selected="true" data-seccion="sec-tutor-citas">
+        Mis Próximas Citas
+      </button>
+      <button type="button" class="tab-panel" role="tab" aria-selected="false" data-seccion="sec-tutor-mascotas">
+        Mis Mascotas
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         SECCIÓN 1: PRÓXIMAS CITAS DEL TUTOR
+         ===================================================================== -->
+    <section id="sec-tutor-citas" aria-labelledby="titulo-citas-tutor">
+      <h2 id="titulo-citas-tutor" style="font-size: 1.2rem; margin-bottom: 1rem;">Reservas registradas</h2>
+      <div id="contenedor-citas-tutor" class="lista-tarjetas-panel">
+        <article class="tarjeta"><p>Cargando tus reservas...</p></article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: PERFILES DE MASCOTAS GUARDADAS
+         ===================================================================== -->
+    <section id="sec-tutor-mascotas" class="seccion-ocultable" aria-labelledby="titulo-mascotas-tutor">
+      <article class="tarjeta" style="margin-bottom: 1.5rem;">
+        <h2 id="titulo-mascotas-tutor" style="font-size: 1.15rem; margin-bottom: 0.85rem;">Registrar una mascota</h2>
+        <p class="subtexto-panel" style="margin-bottom: 1rem;">
+          Guarda los datos de tu perro para seleccionarlo con un clic al momento de agendar.
+        </p>
+
+        <form id="form-nueva-mascota" novalidate>
+          <div class="grilla-panel-dos">
+            <div class="grupo-campo">
+              <label for="tut-mascota-nombre">Nombre del perro</label>
+              <input type="text" id="tut-mascota-nombre" name="nombre" minlength="2" maxlength="40" required>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="tut-mascota-raza-select">Raza</label>
+              <select id="tut-mascota-raza-select" name="raza_id" required>
+                <option value="">Selecciona una raza...</option>
+                <option value="otra">Mestizo / Otra raza</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grupo-campo seccion-ocultable" id="grupo-tut-raza-libre">
+            <label for="tut-mascota-raza-texto">Especifica la raza o mezcla</label>
+            <input type="text" id="tut-mascota-raza-texto" name="raza" maxlength="60">
+          </div>
+
+          <div class="grilla-panel-dos">
+            <div class="grupo-campo">
+              <label for="tut-mascota-tamano">Tamaño aproximado</label>
+              <select id="tut-mascota-tamano" name="tamano" required>
+                <option value="mini">Mini (hasta 5 kg)</option>
+                <option value="pequeno">Pequeño (5 a 10 kg)</option>
+                <option value="mediano" selected>Mediano (10 a 22 kg)</option>
+                <option value="grande">Grande (22 a 38 kg)</option>
+                <option value="gigante">Gigante (más de 38 kg)</option>
+              </select>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="tut-mascota-manto">Tipo de pelaje</label>
+              <select id="tut-mascota-manto" name="tipo_manto" required>
+                <option value="corto">Pelo corto</option>
+                <option value="largo_liso">Pelo largo liso</option>
+                <option value="rizado">Pelo rizado / lanoso</option>
+                <option value="doble_manto">Doble manto / subpelo denso</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="tut-mascota-comportamiento">Comportamiento habitual</label>
+            <select id="tut-mascota-comportamiento" name="comportamiento_habitual" required>
+              <option value="tranquilo" selected>Tranquilo</option>
+              <option value="nervioso">Nervioso / inquieto</option>
+              <option value="reactivo">Reactivo / difícil manejo</option>
+            </select>
+          </div>
+
+          <button type="submit" class="boton boton-primario">Guardar mascota</button>
+        </form>
+      </article>
+
+      <h3 style="font-size: 1.1rem; margin-bottom: 0.85rem;">Mis mascotas guardadas</h3>
+      <div id="contenedor-mascotas-tutor" class="lista-tarjetas-panel">
+        <article class="tarjeta"><p>Cargando tus mascotas...</p></article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>Agenda Canina — Portal de tutores.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/panel-tutor.js"></script>
+</body>
+</html>

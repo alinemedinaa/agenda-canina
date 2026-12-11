@@ -1,0 +1,248 @@
+/* ==========================================================================
+   SISTEMA DE DISEÑO BASE - AGENDA CANINA
+   Paleta fría y minimalista, mobile-first, sin dependencias externas.
+   ========================================================================== */
+
+:root {
+  /* Colores principales */
+  --color-primario: #2b7a9b;          /* Celeste profesional / acento principal */
+  --color-primario-oscuro: #1f5c76;   /* Hover en botones principales */
+  --color-primario-suave: #e6f2f7;    /* Fondos destacados y etiquetas */
+  --color-acento-rosa: #f7ebef;       /* Detalle sutil secundario */
+
+  /* Superficies y neutros */
+  --color-fondo: #f8fafc;             /* Gris muy claro para el fondo general */
+  --color-superficie: #ffffff;        /* Blanco puro para tarjetas y formularios */
+  --color-borde: #dbe4ec;             /* Líneas divisorias suaves */
+
+  /* Tipografía */
+  --color-texto: #1e293b;             /* Gris pizarra oscuro (mejor lectura que negro puro) */
+  --color-texto-suave: #475569;       /* Texto secundario y descripciones */
+  --color-texto-inverso: #ffffff;
+
+  /* Estados */
+  --color-exito: #15803d;
+  --color-exito-fondo: #dcfce7;
+  --color-error: #b91c1c;
+  --color-error-fondo: #fee2e2;
+  --color-alerta: #b45309;
+  --color-alerta-fondo: #fef3c7;
+
+  /* Espaciados, bordes y sombras */
+  --radio-borde: 10px;
+  --radio-boton: 8px;
+  --sombra-suave: 0 2px 10px rgba(30, 41, 59, 0.05);
+  --ancho-maximo: 1080px;
+  --fuente-base: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Reset básico y modelo de caja */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--fuente-base);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Contenedor centrado con márgenes cómodos */
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ==========================================================================
+   ENCABEZADO Y NAVEGACIÓN
+   ========================================================================== */
+.barra-superior {
+  background-color: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+  padding: 1rem 0;
+}
+
+.barra-superior-contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.marca {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.navegacion-principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.enlace-nav {
+  color: var(--color-texto-suave);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radio-boton);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.enlace-nav:hover {
+  background-color: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+/* ==========================================================================
+   BOTONES REUTILIZABLES
+   ========================================================================== */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.75rem 1.35rem;
+  border-radius: var(--radio-boton);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+}
+
+.boton:active {
+  transform: scale(0.99);
+}
+
+.boton-primario {
+  background-color: var(--color-primario);
+  color: var(--color-texto-inverso);
+}
+
+.boton-primario:hover {
+  background-color: var(--color-primario-oscuro);
+}
+
+.boton-secundario {
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+  border-color: var(--color-primario);
+}
+
+.boton-secundario:hover {
+  background-color: var(--color-primario-suave);
+}
+
+.boton-sutil {
+  background-color: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+}
+
+.boton-sutil:hover {
+  background-color: #d4e8f1;
+}
+
+/* ==========================================================================
+   TARJETAS Y FORMULARIOS BASE
+   ========================================================================== */
+.tarjeta {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  padding: 1.5rem;
+  box-shadow: var(--sombra-suave);
+}
+
+.grupo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.grupo-campo label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.grupo-campo input,
+.grupo-campo select,
+.grupo-campo textarea {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-boton);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  width: 100%;
+}
+
+.grupo-campo input:focus,
+.grupo-campo select:focus,
+.grupo-campo textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px var(--color-primario-suave);
+}
+
+.mensaje-estado {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radio-boton);
+  font-size: 0.92rem;
+  margin-bottom: 1rem;
+}
+
+.mensaje-error {
+  background-color: var(--color-error-fondo);
+  color: var(--color-error);
+  border: 1px solid #fecaca;
+}
+
+.mensaje-exito {
+  background-color: var(--color-exito-fondo);
+  color: var(--color-exito);
+  border: 1px solid #bbf7d0;
+}
+
+/* ==========================================================================
+   PIE DE PÁGINA
+   ========================================================================== */
+.pie-pagina {
+  background-color: var(--color-superficie);
+  border-top: 1px solid var(--color-borde);
+  padding: 1.5rem 0;
+  margin-top: 3rem;
+  text-align: center;
+  color: var(--color-texto-suave);
+  font-size: 0.88rem;
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión y Comprobante de Cita | Agenda Canina</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/publico.css">
+</head>
+<body>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <a href="/" class="marca">Agenda Canina</a>
+      <nav class="navegacion-principal" aria-label="Navegación">
+        <a href="/" class="enlace-nav">Ir al inicio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="contenedor-estrecho">
+
+      <div id="mensaje-cita" class="mensaje-estado panel-oculto" role="alert"></div>
+
+      <!-- SECCIÓN A: BUSCADOR DE CITA POR CÓDIGO + CORREO (Para invitados) -->
+      <section id="seccion-buscar-cita" class="tarjeta" aria-labelledby="titulo-buscar-cita">
+        <h1 id="titulo-buscar-cita" class="titulo-seccion">Consultar o cancelar mi cita</h1>
+        <p class="subtitulo-seccion">
+          Ingresa el código identificador entregado al confirmar tu reserva junto con tu correo electrónico.
+        </p>
+
+        <form id="form-buscar-cita" novalidate>
+          <div class="fila-dos-columnas">
+            <div class="grupo-campo">
+              <label for="codigo-busqueda">Código de reserva</label>
+              <input type="text" id="codigo-busqueda" name="codigo" placeholder="Ej. AC-4829" maxlength="12" required>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="email-busqueda">Correo electrónico</label>
+              <input type="email" id="email-busqueda" name="email" placeholder="tu.correo@ejemplo.cl" maxlength="100" required>
+            </div>
+          </div>
+
+          <button type="submit" class="boton boton-primario" style="width: 100%;">Buscar mi reserva</button>
+        </form>
+      </section>
+
+      <!-- SECCIÓN B: COMPROBANTE DETALLADO Y BOTÓN DE CANCELACIÓN -->
+      <section id="seccion-detalle-cita" class="tarjeta panel-oculto" style="margin-top: 1.5rem;" aria-labelledby="titulo-detalle-cita">
+        <h2 id="titulo-detalle-cita" class="titulo-seccion">Detalle de tu reserva</h2>
+
+        <div class="caja-codigo-reserva">
+          <span>Código identificador de tu cita (guárdalo para cancelar):</span>
+          <strong id="comprobante-codigo" class="codigo-texto">AC-0000</strong>
+          <button type="button" id="btn-copiar-codigo" class="boton boton-sutil" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">
+            Copiar código
+          </button>
+        </div>
+
+        <ul class="lista-detalle-cita">
+          <li><span>Estado:</span> <strong id="detalle-estado">Confirmada</strong></li>
+          <li><span>Peluquería:</span> <strong id="detalle-local">—</strong></li>
+          <li><span>Dirección:</span> <span id="detalle-direccion">—</span></li>
+          <li><span>Servicio:</span> <span id="detalle-servicio">—</span></li>
+          <li><span>Mascota:</span> <span id="detalle-mascota">—</span></li>
+          <li><span>Fecha:</span> <strong id="detalle-fecha">—</strong></li>
+          <li><span>Horario estimado:</span> <strong id="detalle-horario">—</strong></li>
+          <li><span>Valor referencial:</span> <span id="detalle-precio">—</span></li>
+        </ul>
+
+        <div id="acciones-detalle-cita" style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;">
+          <button type="button" id="btn-cancelar-cita" class="boton boton-secundario" style="border-color: var(--color-error); color: var(--color-error);">
+            Cancelar esta cita
+          </button>
+          <a href="/" class="boton boton-sutil">Volver al inicio</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>Agenda Canina — Comprobante y gestión de reservas.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/cita.js"></script>
+</body>
+</html>
