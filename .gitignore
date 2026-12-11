@@ -1,0 +1,12 @@
+# Dependencias y compilaciones
+node_modules/
+.vercel/
+
+# Variables de entorno y credenciales secretas
+.env
+.env.local
+.env*.local
+
+# Archivos del sistema (macOS / VS Code)
+.DS_Store
+.vscode/

@@ -1,0 +1,13 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/:slug((?!acceso|agendar|cita|panel-peluquero|panel-tutor|css|js|index).*)",
+      "destination": "/local.html?slug=:slug"
+    }
+  ]
+}
