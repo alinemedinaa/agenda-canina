@@ -42,14 +42,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     inputFecha.min = obtenerFechaHoyLocal();
   }
 
-  /**
-   * Consulta al servidor la duracion estimada y los bloques libres para la configuracion actual.
-   */
   async function actualizarCalculoYDisponibilidad() {
     const servicioId = selectServicio?.value || '';
     if (!servicioId) return;
 
     const query = new URLSearchParams({
+      accion: 'disponibilidad',
       slug,
       servicio_id: servicioId,
       tamano: selectTamano?.value || 'mediano',
@@ -60,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     try {
-      const datos = await peticionApi(`/api/publico/disponibilidad?${query.toString()}`);
+      const datos = await peticionApi(`/api/publico?${query.toString()}`);
       duracionActualMin = datos.duracionEstimadaMin;
 
       if (elDuracionEstimada) {
@@ -78,12 +76,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  /**
-   * Dibuja los botones de bloques horarios libres para la fecha elegida.
-   *
-   * @param {string[]} bloques - Lista de horas HH:MM disponibles.
-   * @param {string} [mensajeDia] - Aviso opcional si el local esta cerrado ese dia.
-   */
   function renderizarBloquesHorarios(bloques, mensajeDia) {
     contenedorBloques.innerHTML = '';
     inputHoraSeleccionada.value = '';
@@ -127,19 +119,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Carga inicial paralela: datos del local, catalogos y sesion activa
   try {
     const [datosLocal, datosCatalogos, datosSesion] = await Promise.all([
-      peticionApi(`/api/publico/local?slug=${encodeURIComponent(slug)}`),
-      peticionApi('/api/publico/catalogos'),
-      peticionApi('/api/auth/sesion').catch(() => ({ autenticado: false }))
+      peticionApi(`/api/publico?accion=local&slug=${encodeURIComponent(slug)}`),
+      peticionApi('/api/publico?accion=catalogos'),
+      peticionApi('/api/auth?accion=sesion').catch(() => ({ autenticado: false }))
     ]);
 
     if (elNombreLocal) {
       elNombreLocal.textContent = `Agendar hora en ${datosLocal.local.nombre_local}`;
     }
 
-    // Poblar selector de servicios
     serviciosLocal = datosLocal.servicios || [];
     if (selectServicio) {
       selectServicio.innerHTML = '';
@@ -152,7 +142,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // Poblar selector de razas
     catalogoRazas = datosCatalogos.razas || [];
     if (selectRaza) {
       selectRaza.innerHTML = '<option value="">Selecciona una raza...</option>';
@@ -168,7 +157,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       selectRaza.appendChild(optOtra);
     }
 
-    // Si hay un tutor autenticado, precargar sus datos y sus mascotas guardadas
     if (datosSesion.autenticado && datosSesion.usuario?.rol === 'tutor') {
       const inputNombreTutor = document.getElementById('tutor-nombre');
       const inputEmailTutor = document.getElementById('tutor-email');
@@ -179,7 +167,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         inputEmailTutor.value = datosSesion.usuario.email || '';
       }
 
-      const resMascotas = await peticionApi('/api/tutor/mascotas').catch(() => ({ mascotas: [] }));
+      const resMascotas = await peticionApi('/api/tutor?accion=mascotas').catch(() => ({ mascotas: [] }));
       mascotasTutor = resMascotas.mascotas || [];
 
       if (mascotasTutor.length > 0 && bloqueMascotasGuardadas && selectMascotaGuardada) {
@@ -198,7 +186,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     mostrarMensaje(contenedorAlerta, error.message);
   }
 
-  // Autocompletar campos si el tutor elige una de sus mascotas guardadas
   if (selectMascotaGuardada) {
     selectMascotaGuardada.addEventListener('change', () => {
       const mascota = mascotasTutor.find((m) => m.id === selectMascotaGuardada.value);
@@ -222,7 +209,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Sugerir tamano y manto al cambiar la raza seleccionada
   if (selectRaza) {
     selectRaza.addEventListener('change', () => {
       if (selectRaza.value === 'otra') {
@@ -241,7 +227,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Recalcular ante cambios en servicio, caracteristicas o fecha
   [selectServicio, selectTamano, selectManto, selectEstadoManto, selectComportamiento, inputFecha].forEach((el) => {
     if (el) {
       el.addEventListener('change', () => {
@@ -251,7 +236,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Confirmar reserva
   const formAgendar = document.getElementById('form-agendar');
   if (formAgendar) {
     formAgendar.addEventListener('submit', async (evento) => {
@@ -267,7 +251,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       botonConfirmar.disabled = true;
 
       try {
-        const respuesta = await peticionApi('/api/citas/crear', {
+        const respuesta = await peticionApi('/api/citas?accion=crear', {
           metodo: 'POST',
           cuerpo: {
             slug,

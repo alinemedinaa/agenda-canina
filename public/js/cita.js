@@ -25,19 +25,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let citaActual = null;
 
-  /**
-   * Consulta una cita por codigo y correo y muestra su comprobante en pantalla.
-   *
-   * @param {string} codigo - Codigo identificador (ej. AC-1234A).
-   * @param {string} email - Correo electronico registrado en la reserva.
-   * @param {boolean} [esRecienCreada=false] - Muestra mensaje de confirmacion inicial si viene de agendar.
-   */
   async function cargarDetalleCita(codigo, email, esRecienCreada = false) {
     ocultarMensaje(contenedorAlerta);
 
     try {
-      const query = new URLSearchParams({ codigo, email });
-      const datos = await peticionApi(`/api/publico/gestionar-cita?${query.toString()}`);
+      const query = new URLSearchParams({ accion: 'gestionar-cita', codigo, email });
+      const datos = await peticionApi(`/api/publico?${query.toString()}`);
       citaActual = datos.cita;
 
       const { fechaTexto, horaTexto } = formatearFechaHoraChile(citaActual.fecha_hora_inicio);
@@ -70,7 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Si venimos redirigidos desde agendar.html o con parametros en la URL, cargar automaticamente
   const params = new URLSearchParams(window.location.search);
   const codigoUrl = params.get('codigo');
   const emailUrl = params.get('email');
@@ -101,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnCancelarCita.disabled = true;
 
       try {
-        const respuesta = await peticionApi('/api/publico/gestionar-cita', {
+        const respuesta = await peticionApi('/api/publico', {
           metodo: 'POST',
           cuerpo: {
             codigo: citaActual.codigo_reserva,

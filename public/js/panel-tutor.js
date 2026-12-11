@@ -31,7 +31,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let catalogoRazas = [];
 
-  // Navegacion por pestanas
   const botonesTab = document.querySelectorAll('.tab-panel');
   const secciones = ['sec-tutor-citas', 'sec-tutor-mascotas'];
 
@@ -53,9 +52,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Verificar sesion de tutor
   try {
-    const sesion = await peticionApi('/api/auth/sesion');
+    const sesion = await peticionApi('/api/auth?accion=sesion');
     if (!sesion.autenticado || sesion.usuario?.rol !== 'tutor') {
       window.location.href = '/acceso.html';
       return;
@@ -69,10 +67,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // Cargar catalogo de razas para el formulario de nueva mascota
   async function cargarCatalogoRazas() {
     try {
-      const datos = await peticionApi('/api/publico/catalogos');
+      const datos = await peticionApi('/api/publico?accion=catalogos');
       catalogoRazas = datos.razas || [];
 
       if (selectRaza) {
@@ -110,12 +107,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 1. Cargar citas del tutor
   async function cargarCitasTutor() {
     contenedorCitas.innerHTML = '<article class="tarjeta"><p>Cargando tus citas...</p></article>';
 
     try {
-      const datos = await peticionApi('/api/tutor/citas');
+      const datos = await peticionApi('/api/tutor?accion=citas');
       const citas = datos.citas || [];
 
       if (citas.length === 0) {
@@ -174,7 +170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             btnCancelar.disabled = true;
             try {
-              const res = await peticionApi('/api/citas/cancelar-tutor', {
+              const res = await peticionApi('/api/citas?accion=cancelar-tutor', {
                 metodo: 'POST',
                 cuerpo: { cita_id: cita.id }
               });
@@ -197,12 +193,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 2. Cargar y registrar mascotas guardadas
   async function cargarMascotasTutor() {
     contenedorMascotas.innerHTML = '<article class="tarjeta"><p>Cargando tus mascotas...</p></article>';
 
     try {
-      const datos = await peticionApi('/api/tutor/mascotas');
+      const datos = await peticionApi('/api/tutor?accion=mascotas');
       const mascotas = datos.mascotas || [];
 
       if (mascotas.length === 0) {
@@ -253,7 +248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       try {
         const datos = new FormData(formNuevaMascota);
-        const respuesta = await peticionApi('/api/tutor/mascotas', {
+        const respuesta = await peticionApi('/api/tutor?accion=mascotas', {
           metodo: 'POST',
           cuerpo: {
             nombre: datos.get('nombre'),
@@ -277,10 +272,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await Promise.all([cargarCatalogoRazas(), cargarCitasTutor(), cargarMascotasTutor()]);
 
-  // Cerrar sesion
   if (btnCerrarSesion) {
     btnCerrarSesion.addEventListener('click', async () => {
-      await peticionApi('/api/auth/logout', { metodo: 'POST' }).catch(() => {});
+      await peticionApi('/api/auth?accion=logout', { metodo: 'POST' }).catch(() => {});
       window.location.href = '/acceso.html';
     });
   }

@@ -13,11 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let catalogoComunas = [];
   let slugEditadoManualmente = false;
 
-  /**
-   * Cambia la pestana visible entre Iniciar Sesion, Registro Peluquero y Registro Tutor.
-   *
-   * @param {string} idPanelDestino - ID del formulario a mostrar.
-   */
   function activarPestana(idPanelDestino) {
     ocultarMensaje(contenedorAlerta);
 
@@ -36,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
     boton.addEventListener('click', () => activarPestana(boton.dataset.objetivo));
   });
 
-  // Permite abrir directamente una pestana si viene por parametro URL (?modo=registro-peluquero)
   const paramsUrl = new URLSearchParams(window.location.search);
   const modoInicial = paramsUrl.get('modo');
   if (modoInicial === 'registro-peluquero') {
@@ -45,12 +39,9 @@ document.addEventListener('DOMContentLoaded', () => {
     activarPestana('panel-registro-tutor');
   }
 
-  /**
-   * Carga regiones y comunas desde el backend para el registro de peluqueros.
-   */
   async function cargarRegionesYComunas() {
     try {
-      const datos = await peticionApi('/api/publico/catalogos');
+      const datos = await peticionApi('/api/publico?accion=catalogos');
       catalogoComunas = datos.comunas || [];
 
       if (selectRegion) {
@@ -89,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Sugiere automaticamente un enlace limpio a partir del nombre del local
   if (inputNombreLocal && inputSlug) {
     inputSlug.addEventListener('input', () => {
       slugEditadoManualmente = true;
@@ -107,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1. Envio del formulario de Inicio de Sesion
+  // 1. Login
   const formLogin = document.getElementById('form-login');
   if (formLogin) {
     formLogin.addEventListener('submit', async (evento) => {
@@ -119,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const datosFormulario = new FormData(formLogin);
-        const respuesta = await peticionApi('/api/auth/login', {
+        const respuesta = await peticionApi('/api/auth?accion=login', {
           metodo: 'POST',
           cuerpo: {
             rol: datosFormulario.get('rol'),
@@ -136,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Envio del formulario de Registro de Peluquero
+  // 2. Registro Peluquero
   const formRegistroPeluquero = document.getElementById('form-registro-peluquero');
   if (formRegistroPeluquero) {
     formRegistroPeluquero.addEventListener('submit', async (evento) => {
@@ -148,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const datos = new FormData(formRegistroPeluquero);
-        const respuesta = await peticionApi('/api/auth/registro-peluquero', {
+        const respuesta = await peticionApi('/api/auth?accion=registro-peluquero', {
           metodo: 'POST',
           cuerpo: {
             nombre: datos.get('nombre'),
@@ -173,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Envio del formulario de Registro de Tutor
+  // 3. Registro Tutor
   const formRegistroTutor = document.getElementById('form-registro-tutor');
   if (formRegistroTutor) {
     formRegistroTutor.addEventListener('submit', async (evento) => {
@@ -185,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const datos = new FormData(formRegistroTutor);
-        const respuesta = await peticionApi('/api/auth/registro-tutor', {
+        const respuesta = await peticionApi('/api/auth?accion=registro-tutor', {
           metodo: 'POST',
           cuerpo: {
             nombre: datos.get('nombre'),

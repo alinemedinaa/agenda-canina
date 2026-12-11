@@ -29,7 +29,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const contenedorCitas = document.getElementById('contenedor-lista-citas');
   const contenedorServicios = document.getElementById('contenedor-servicios-peluquero');
 
-  // Navegacion por pestanas
   const botonesTab = document.querySelectorAll('.tab-panel');
   const secciones = ['sec-agenda', 'sec-horarios-calibracion', 'sec-local-servicios'];
 
@@ -51,9 +50,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // 1. Verificar sesion de peluquero y cargar configuracion inicial
   try {
-    const sesion = await peticionApi('/api/auth/sesion');
+    const sesion = await peticionApi('/api/auth?accion=sesion');
     if (!sesion.autenticado || sesion.usuario?.rol !== 'peluquero') {
       window.location.href = '/acceso.html';
       return;
@@ -66,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function cargarConfiguracionYPerfil() {
-    const datos = await peticionApi('/api/peluquero/configuracion');
+    const datos = await peticionApi('/api/peluquero?accion=configuracion');
     const { perfil, horarios } = datos;
 
     tituloBienvenida.textContent = `Hola, ${perfil.nombre} ${perfil.apellido}`;
@@ -89,7 +87,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
     }
 
-    // Poblar formulario de jornada laboral
     const diaActivo = horarios.find((h) => h.activo) || horarios[1];
     if (diaActivo) {
       document.getElementById('hora-apertura').value = diaActivo.hora_apertura.slice(0, 5);
@@ -103,12 +100,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     document.getElementById('anticipacion-horas').value = perfil.anticipacion_min_horas;
 
-    // Poblar formulario de calibracion
     document.getElementById('config-velocidad').value = Number(perfil.factor_velocidad).toFixed(2);
     document.getElementById('config-experiencia').value = perfil.experiencia_mantos;
   }
 
-  // 2. Agenda diaria de citas
   if (inputFiltroFecha) {
     inputFiltroFecha.value = obtenerFechaHoyLocal();
     inputFiltroFecha.addEventListener('change', () => cargarAgendaDelDia(inputFiltroFecha.value));
@@ -120,7 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     contenedorCitas.innerHTML = '<article class="tarjeta"><p>Consultando agenda...</p></article>';
 
     try {
-      const datos = await peticionApi(`/api/peluquero/agenda?fecha=${encodeURIComponent(fecha)}`);
+      const datos = await peticionApi(`/api/peluquero?accion=agenda&fecha=${encodeURIComponent(fecha)}`);
       const citas = datos.citas || [];
 
       if (citas.length === 0) {
@@ -138,7 +133,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const tarjeta = document.createElement('article');
         tarjeta.className = 'tarjeta tarjeta-cita';
 
-        // Encabezado con bloque horario y estado
         const encabezado = document.createElement('div');
         encabezado.className = 'cita-encabezado';
 
@@ -151,14 +145,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         encabezado.append(bloqueHora, insignia);
 
-        // Datos principales de mascota, servicio y tutor
         const detalle = document.createElement('div');
         detalle.innerHTML = `
           <p><strong>${cita.mascota_nombre}</strong> (${cita.mascota_raza}) — <strong>${cita.servicio_nombre}</strong> (${formatearPesos(cita.precio_referencial)})</p>
           <p class="subtexto-panel">Tutor: ${cita.tutor_nombre} ${cita.tutor_apellido} · Tel: ${cita.tutor_telefono}</p>
         `;
 
-        // Etiquetas tecnicas del perro (alertando nudos o reactividad)
         const filaEtiquetas = document.createElement('div');
         filaEtiquetas.className = 'fila-etiquetas-mascota';
 
@@ -193,7 +185,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           tarjeta.appendChild(cajaObs);
         }
 
-        // Botones de accion si la cita sigue confirmada
         if (cita.estado === 'confirmada') {
           const barraAcciones = document.createElement('div');
           barraAcciones.className = 'acciones-tarjeta-cita';
@@ -239,7 +230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         'Opcional: ingresa una nota técnica sobre la atención (ej. cuchilla usada, comportamiento o recomendación):',
         ''
       );
-      if (entrada === null) return; // Usuario cancelo el cuadro de dialogo
+      if (entrada === null) return;
       observacion = entrada;
     } else {
       const confirma = window.confirm('¿Confirmas el cambio de estado de esta cita?');
@@ -247,7 +238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
-      const respuesta = await peticionApi('/api/peluquero/agenda', {
+      const respuesta = await peticionApi('/api/peluquero?accion=agenda', {
         metodo: 'PATCH',
         cuerpo: {
           cita_id: citaId,
@@ -263,7 +254,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 3. Guardar jornada laboral y calibracion
   const formHorarios = document.getElementById('form-horarios-peluquero');
   if (formHorarios) {
     formHorarios.addEventListener('submit', async (evento) => {
@@ -272,7 +262,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       try {
         const datos = new FormData(formHorarios);
-        const respuesta = await peticionApi('/api/peluquero/configuracion', {
+        const respuesta = await peticionApi('/api/peluquero?accion=configuracion', {
           metodo: 'PATCH',
           cuerpo: {
             tipo: 'jornada',
@@ -298,7 +288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       try {
         const datos = new FormData(formCalibracion);
-        const respuesta = await peticionApi('/api/peluquero/configuracion', {
+        const respuesta = await peticionApi('/api/peluquero?accion=configuracion', {
           metodo: 'PATCH',
           cuerpo: {
             tipo: 'calibracion',
@@ -313,7 +303,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 4. Gestion del catalogo de servicios
   const selectTipoCalculo = document.getElementById('serv-tipo-calculo');
   const grupoDuracionFija = document.getElementById('grupo-duracion-fija');
   if (selectTipoCalculo && grupoDuracionFija) {
@@ -325,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function cargarServiciosPeluquero() {
     if (!contenedorServicios) return;
     try {
-      const datos = await peticionApi('/api/peluquero/servicios');
+      const datos = await peticionApi('/api/peluquero?accion=servicios');
       const servicios = datos.servicios || [];
 
       contenedorServicios.innerHTML = '';
@@ -360,7 +349,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnEstado.textContent = srv.activo ? 'Desactivar' : 'Activar';
         btnEstado.addEventListener('click', async () => {
           try {
-            const res = await peticionApi('/api/peluquero/servicios', {
+            const res = await peticionApi('/api/peluquero?accion=servicios', {
               metodo: 'PATCH',
               cuerpo: { servicio_id: srv.id, activo: !srv.activo }
             });
@@ -389,7 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const datos = new FormData(formNuevoServicio);
         const usaMatriz = datos.get('usa_matriz_completa') === 'true';
 
-        const respuesta = await peticionApi('/api/peluquero/servicios', {
+        const respuesta = await peticionApi('/api/peluquero?accion=servicios', {
           metodo: 'POST',
           cuerpo: {
             nombre: datos.get('nombre'),
@@ -412,10 +401,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await cargarServiciosPeluquero();
 
-  // Cerrar sesion
   if (btnCerrarSesion) {
     btnCerrarSesion.addEventListener('click', async () => {
-      await peticionApi('/api/auth/logout', { metodo: 'POST' }).catch(() => {});
+      await peticionApi('/api/auth?accion=logout', { metodo: 'POST' }).catch(() => {});
       window.location.href = '/acceso.html';
     });
   }

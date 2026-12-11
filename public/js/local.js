@@ -2,12 +2,6 @@ import { peticionApi, formatearPesos } from './utilidades.js';
 
 const NOMBRES_DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-/**
- * Obtiene el identificador unico (slug) del local desde el parametro ?slug=
- * o directamente desde la ruta amigable (ej. /demo-peluqueria).
- *
- * @returns {string} Slug limpio o 'demo-peluqueria' por defecto.
- */
 function obtenerSlugDesdeUrl() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('slug')) {
@@ -25,92 +19,86 @@ function obtenerSlugDesdeUrl() {
 document.addEventListener('DOMContentLoaded', async () => {
   const slug = obtenerSlugDesdeUrl();
 
-  const elNombreLocal = document.getElementById('nombre-local');
   const elUbicacion = document.getElementById('ubicacion-local');
-  const elProfesional = document.getElementById('profesional-local');
+  const elNombreLocal = document.getElementById('nombre-local-titulo');
+  const elDireccion = document.getElementById('direccion-local');
   const elTelefono = document.getElementById('telefono-local');
-  const elAnticipacion = document.getElementById('anticipacion-local');
-  const elListaHorarios = document.getElementById('lista-horarios-local');
+  const elHorarioResumen = document.getElementById('horario-resumen-local');
+  const btnAgendarInvitado = document.getElementById('btn-agendar-invitado');
   const elContenedorServicios = document.getElementById('contenedor-servicios');
-  const elAlertaError = document.getElementById('alerta-error-local');
 
   try {
-    const datos = await peticionApi(`/api/publico/local?slug=${encodeURIComponent(slug)}`);
+    const datos = await peticionApi(`/api/publico?accion=local&slug=${encodeURIComponent(slug)}`);
     const { local, servicios, horarios } = datos;
 
     document.title = `${local.nombre_local} | Agenda Canina`;
-    elNombreLocal.textContent = local.nombre_local;
-    elUbicacion.textContent = `${local.direccion}, ${local.comuna_nombre} (${local.region_nombre})`;
-    elProfesional.textContent = `Atendido por: ${local.nombre} ${local.apellido}`;
-    elTelefono.textContent = `Teléfono de contacto: ${local.telefono}`;
-    elAnticipacion.textContent = `Anticipación mínima para agendar o cancelar: ${local.anticipacion_min_horas} hora(s).`;
+    if (elUbicacion) elUbicacion.textContent = `${local.comuna_nombre}, ${local.region_nombre}`;
+    if (elNombreLocal) elNombreLocal.textContent = local.nombre_local;
+    if (elDireccion) elDireccion.textContent = `Dirección: ${local.direccion} (Atendido por ${local.nombre} ${local.apellido})`;
+    if (elTelefono) elTelefono.textContent = `Contacto: ${local.telefono}`;
 
-    // Renderizar horarios semanales
-    elListaHorarios.innerHTML = '';
-    horarios.forEach((dia) => {
-      const li = document.createElement('li');
-      li.className = 'fila-horario';
-
-      const spanDia = document.createElement('span');
-      spanDia.textContent = NOMBRES_DIAS[dia.dia_semana];
-
-      const spanHoras = document.createElement('span');
-      if (dia.activo) {
-        const apertura = dia.hora_apertura.slice(0, 5);
-        const cierre = dia.hora_cierre.slice(0, 5);
-        spanHoras.textContent = `${apertura} - ${cierre}`;
-      } else {
-        spanHoras.textContent = 'Cerrado';
-        spanHoras.style.color = 'var(--color-texto-suave)';
-      }
-
-      li.append(spanDia, spanHoras);
-      elListaHorarios.appendChild(li);
-    });
-
-    // Renderizar catalogo de servicios activos
-    elContenedorServicios.innerHTML = '';
-
-    if (servicios.length === 0) {
-      elContenedorServicios.innerHTML = '<article class="tarjeta"><p>Este local aún no tiene servicios publicados.</p></article>';
-      return;
+    if (btnAgendarInvitado) {
+      btnAgendarInvitado.href = `/agendar.html?slug=${encodeURIComponent(local.slug_url)}`;
     }
 
-    servicios.forEach((servicio) => {
-      const tarjeta = document.createElement('article');
-      tarjeta.className = 'tarjeta tarjeta-servicio';
+    // Construir resumen compacto de horarios activos
+    if (elHorarioResumen) {
+      const diasActivos = (horarios || []).filter((h) => h.activo);
+      if (diasActivos.length > 0) {
+        const primerDia = NOMBRES_DIAS[diasActivos[0].dia_semana];
+        const ultimoDia = NOMBRES_DIAS[diasActivos[diasActivos.length - 1].dia_semana];
+        const apertura = diasActivos[0].hora_apertura.slice(0, 5);
+        const cierre = diasActivos[0].hora_cierre.slice(0, 5);
+        elHorarioResumen.textContent = `Horario habitual: ${primerDia} a ${ultimoDia}, ${apertura} a ${cierre} hrs (Anticipación mín: ${local.anticipacion_min_horas}h)`;
+      } else {
+        elHorarioResumen.textContent = 'Horario habitual: Consultar disponibilidad en el calendario';
+      }
+    }
 
-      const bloqueInfo = document.createElement('div');
-      bloqueInfo.className = 'servicio-info';
+    // Renderizar catálogo de servicios activos
+    if (elContenedorServicios) {
+      elContenedorServicios.innerHTML = '';
 
-      const titulo = document.createElement('h3');
-      titulo.textContent = servicio.nombre;
+      if (servicios.length === 0) {
+        elContenedorServicios.innerHTML = '<article class="tarjeta"><p>Este local aún no tiene servicios publicados.</p></article>';
+        return;
+      }
 
-      const descripcion = document.createElement('p');
-      descripcion.textContent = servicio.descripcion;
+      servicios.forEach((servicio) => {
+        const tarjeta = document.createElement('article');
+        tarjeta.className = 'tarjeta tarjeta-servicio';
 
-      const meta = document.createElement('p');
-      meta.className = 'servicio-meta';
-      const textoTiempo = servicio.usa_matriz_completa
-        ? 'Duración estimada según tamaño y manto de tu perro'
-        : `Duración aproximada: ${servicio.duracion_fija_min} min`;
-      meta.textContent = `${textoTiempo} · Valor referencial: ${formatearPesos(servicio.precio_referencial_base)}`;
+        const bloqueInfo = document.createElement('div');
+        bloqueInfo.className = 'servicio-info';
 
-      bloqueInfo.append(titulo, descripcion, meta);
+        const titulo = document.createElement('h3');
+        titulo.textContent = servicio.nombre;
 
-      const enlaceAgendar = document.createElement('a');
-      enlaceAgendar.className = 'boton boton-primario';
-      enlaceAgendar.href = `/agendar.html?slug=${encodeURIComponent(local.slug_url)}&servicio=${encodeURIComponent(servicio.id)}`;
-      enlaceAgendar.textContent = 'Agendar este servicio';
+        const descripcion = document.createElement('p');
+        descripcion.textContent = servicio.descripcion;
 
-      tarjeta.append(bloqueInfo, enlaceAgendar);
-      elContenedorServicios.appendChild(tarjeta);
-    });
+        const meta = document.createElement('p');
+        meta.className = 'servicio-meta';
+        const textoTiempo = servicio.usa_matriz_completa
+          ? 'Duración estimada según tamaño y manto de tu perro'
+          : `Duración aproximada: ${servicio.duracion_fija_min} min`;
+        meta.textContent = `${textoTiempo} · Valor referencial: ${formatearPesos(servicio.precio_referencial_base)}`;
+
+        bloqueInfo.append(titulo, descripcion, meta);
+
+        const enlaceAgendar = document.createElement('a');
+        enlaceAgendar.className = 'boton boton-primario';
+        enlaceAgendar.href = `/agendar.html?slug=${encodeURIComponent(local.slug_url)}&servicio=${encodeURIComponent(servicio.id)}`;
+        enlaceAgendar.textContent = 'Agendar este servicio';
+
+        tarjeta.append(bloqueInfo, enlaceAgendar);
+        elContenedorServicios.appendChild(tarjeta);
+      });
+    }
   } catch (error) {
-    elNombreLocal.textContent = 'Local no disponible';
-    elUbicacion.textContent = '';
-    elContenedorServicios.innerHTML = '';
-    elAlertaError.textContent = error.message;
-    elAlertaError.style.display = 'block';
+    if (elUbicacion) elUbicacion.textContent = 'Aviso';
+    if (elNombreLocal) elNombreLocal.textContent = 'Local no disponible';
+    if (elDireccion) elDireccion.textContent = error.message;
+    if (elContenedorServicios) elContenedorServicios.innerHTML = '';
   }
 });
