@@ -12,23 +12,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   const servicioPreseleccionado = params.get('servicio') || '';
 
   const contenedorAlerta = document.getElementById('mensaje-agendar');
-  const elNombreLocal = document.getElementById('agendar-nombre-local');
+  const enlaceVolverLocal = document.getElementById('enlace-volver-local');
   const selectServicio = document.getElementById('select-servicio');
+  const elDescripcionServicio = document.getElementById('descripcion-servicio-activa');
+
   const selectRaza = document.getElementById('mascota-raza-select');
-  const grupoRazaTexto = document.getElementById('grupo-raza-texto');
+  const grupoRazaLibre = document.getElementById('grupo-raza-libre');
   const inputRazaTexto = document.getElementById('mascota-raza-texto');
   const selectTamano = document.getElementById('mascota-tamano');
   const selectManto = document.getElementById('mascota-manto');
-  const selectEstadoManto = document.getElementById('mascota-estado-manto');
+  const selectEstadoManto = document.getElementById('mascota-nudos');
   const selectComportamiento = document.getElementById('mascota-comportamiento');
 
   const inputFecha = document.getElementById('fecha-cita');
-  const contenedorBloques = document.getElementById('contenedor-bloques-horarios');
+  const contenedorHorarios = document.getElementById('contenedor-horarios');
   const inputHoraSeleccionada = document.getElementById('hora-inicio-seleccionada');
 
   const elDuracionEstimada = document.getElementById('resumen-duracion');
   const elPrecioReferencial = document.getElementById('resumen-precio');
-  const elHorarioResumen = document.getElementById('resumen-fecha-hora');
+  const elHorarioResumen = document.getElementById('resumen-horario');
 
   const bloqueMascotasGuardadas = document.getElementById('bloque-mascotas-guardadas');
   const selectMascotaGuardada = document.getElementById('select-mascota-guardada');
@@ -38,8 +40,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   let serviciosLocal = [];
   let duracionActualMin = 60;
 
+  if (enlaceVolverLocal) {
+    enlaceVolverLocal.href = `/${encodeURIComponent(slug)}`;
+  }
+
   if (inputFecha) {
     inputFecha.min = obtenerFechaHoyLocal();
+  }
+
+  function actualizarDescripcionServicio() {
+    if (!elDescripcionServicio || !selectServicio) return;
+    const srv = serviciosLocal.find((s) => s.id === selectServicio.value);
+    elDescripcionServicio.textContent = srv ? srv.descripcion : '';
   }
 
   async function actualizarCalculoYDisponibilidad() {
@@ -62,13 +74,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       duracionActualMin = datos.duracionEstimadaMin;
 
       if (elDuracionEstimada) {
-        elDuracionEstimada.textContent = `${duracionActualMin} minutos`;
+        elDuracionEstimada.textContent = `${duracionActualMin} min`;
       }
       if (elPrecioReferencial) {
         elPrecioReferencial.textContent = formatearPesos(datos.precioReferencial);
       }
 
-      if (inputFecha?.value && contenedorBloques) {
+      if (inputFecha?.value && contenedorHorarios) {
         renderizarBloquesHorarios(datos.bloquesDisponibles || [], datos.mensajeDia);
       }
     } catch (error) {
@@ -77,32 +89,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function renderizarBloquesHorarios(bloques, mensajeDia) {
-    contenedorBloques.innerHTML = '';
+    contenedorHorarios.innerHTML = '';
     inputHoraSeleccionada.value = '';
     actualizarTextoResumenHorario();
 
     if (bloques.length === 0) {
       const aviso = document.createElement('p');
-      aviso.className = 'texto-ayuda';
+      aviso.className = 'ayuda-campo';
       aviso.textContent = mensajeDia || 'No quedan bloques disponibles con esta duración para la fecha elegida. Prueba otro día.';
-      contenedorBloques.appendChild(aviso);
+      contenedorHorarios.appendChild(aviso);
       return;
     }
 
     bloques.forEach((hora) => {
       const boton = document.createElement('button');
       boton.type = 'button';
-      boton.className = 'boton-bloque-hora';
+      boton.className = 'opcion-hora boton-bloque-hora';
       boton.textContent = hora;
 
       boton.addEventListener('click', () => {
-        contenedorBloques.querySelectorAll('.boton-bloque-hora').forEach((b) => b.classList.remove('seleccionado'));
-        boton.classList.add('seleccionado');
+        contenedorHorarios.querySelectorAll('button').forEach((b) => b.classList.remove('seleccionada', 'seleccionado'));
+        boton.classList.add('seleccionada', 'seleccionado');
         inputHoraSeleccionada.value = hora;
         actualizarTextoResumenHorario();
       });
 
-      contenedorBloques.appendChild(boton);
+      contenedorHorarios.appendChild(boton);
     });
   }
 
@@ -111,9 +123,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fechaVal = inputFecha?.value;
     const horaVal = inputHoraSeleccionada?.value;
     if (fechaVal && horaVal) {
-      elHorarioResumen.textContent = `${fechaVal} a las ${horaVal} hrs`;
+      elHorarioResumen.textContent = `${fechaVal} · ${horaVal} hrs`;
     } else if (fechaVal) {
-      elHorarioResumen.textContent = `${fechaVal} (selecciona una hora)`;
+      elHorarioResumen.textContent = `${fechaVal} (elige hora)`;
     } else {
       elHorarioResumen.textContent = 'Por definir';
     }
@@ -126,9 +138,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       peticionApi('/api/auth?accion=sesion').catch(() => ({ autenticado: false }))
     ]);
 
-    if (elNombreLocal) {
-      elNombreLocal.textContent = `Agendar hora en ${datosLocal.local.nombre_local}`;
-    }
+    document.title = `Agendar en ${datosLocal.local.nombre_local} | Agenda Canina`;
 
     serviciosLocal = datosLocal.servicios || [];
     if (selectServicio) {
@@ -140,6 +150,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (srv.id === servicioPreseleccionado) opt.selected = true;
         selectServicio.appendChild(opt);
       });
+      actualizarDescripcionServicio();
     }
 
     catalogoRazas = datosCatalogos.razas || [];
@@ -171,7 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       mascotasTutor = resMascotas.mascotas || [];
 
       if (mascotasTutor.length > 0 && bloqueMascotasGuardadas && selectMascotaGuardada) {
-        bloqueMascotasGuardadas.style.display = 'block';
+        bloqueMascotasGuardadas.classList.remove('panel-oculto');
         mascotasTutor.forEach((m) => {
           const opt = document.createElement('option');
           opt.value = m.id;
@@ -198,10 +209,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (mascota.raza_id) {
         selectRaza.value = String(mascota.raza_id);
-        grupoRazaTexto.style.display = 'none';
+        grupoRazaLibre.classList.add('panel-oculto');
       } else {
         selectRaza.value = 'otra';
-        grupoRazaTexto.style.display = 'block';
+        grupoRazaLibre.classList.remove('panel-oculto');
         inputRazaTexto.value = mascota.raza;
       }
 
@@ -212,10 +223,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (selectRaza) {
     selectRaza.addEventListener('change', () => {
       if (selectRaza.value === 'otra') {
-        grupoRazaTexto.style.display = 'block';
+        grupoRazaLibre.classList.remove('panel-oculto');
         inputRazaTexto.required = true;
       } else {
-        grupoRazaTexto.style.display = 'none';
+        grupoRazaLibre.classList.add('panel-oculto');
         inputRazaTexto.required = false;
         const razaObj = catalogoRazas.find((r) => String(r.id) === selectRaza.value);
         if (razaObj) {
@@ -227,7 +238,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  [selectServicio, selectTamano, selectManto, selectEstadoManto, selectComportamiento, inputFecha].forEach((el) => {
+  if (selectServicio) {
+    selectServicio.addEventListener('change', () => {
+      actualizarDescripcionServicio();
+      actualizarCalculoYDisponibilidad();
+    });
+  }
+
+  [selectTamano, selectManto, selectEstadoManto, selectComportamiento, inputFecha].forEach((el) => {
     if (el) {
       el.addEventListener('change', () => {
         actualizarTextoResumenHorario();
