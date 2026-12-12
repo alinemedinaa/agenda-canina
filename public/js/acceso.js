@@ -1,13 +1,13 @@
 import { peticionApi, mostrarMensaje, ocultarMensaje } from './utilidades.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  const contenedorAlerta = document.getElementById('mensaje-acceso');
-  const botonesTab = document.querySelectorAll('.boton-tab');
-  const seccionesFormulario = document.querySelectorAll('.panel-formulario');
+  const contenedorAlerta = document.getElementById('mensaje-general');
+  const botonesTab = document.querySelectorAll('.boton-pestana');
+  const paneles = ['panel-login', 'panel-registro-peluquero', 'panel-registro-tutor'];
 
   const selectRegion = document.getElementById('pel-region');
   const selectComuna = document.getElementById('pel-comuna');
-  const inputNombreLocal = document.getElementById('pel-nombre-local');
+  const inputNombreLocal = document.getElementById('pel-local');
   const inputSlug = document.getElementById('pel-slug');
 
   let catalogoComunas = [];
@@ -22,8 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
       boton.setAttribute('aria-selected', String(esActivo));
     });
 
-    seccionesFormulario.forEach((seccion) => {
-      seccion.classList.toggle('oculto', seccion.id !== idPanelDestino);
+    paneles.forEach((idPanel) => {
+      const seccion = document.getElementById(idPanel);
+      if (seccion) {
+        seccion.classList.toggle('panel-oculto', idPanel !== idPanelDestino);
+      }
     });
   }
 

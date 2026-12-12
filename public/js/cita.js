@@ -17,11 +17,12 @@ const NOMBRES_ESTADO = {
 document.addEventListener('DOMContentLoaded', () => {
   const contenedorAlerta = document.getElementById('mensaje-cita');
   const formBuscar = document.getElementById('form-buscar-cita');
-  const inputCodigo = document.getElementById('buscar-codigo');
-  const inputEmail = document.getElementById('buscar-email');
+  const inputCodigo = document.getElementById('codigo-busqueda');
+  const inputEmail = document.getElementById('email-busqueda');
 
-  const tarjetaComprobante = document.getElementById('tarjeta-comprobante-cita');
-  const btnCancelarCita = document.getElementById('btn-cancelar-cita-publica');
+  const seccionDetalle = document.getElementById('seccion-detalle-cita');
+  const btnCopiarCodigo = document.getElementById('btn-copiar-codigo');
+  const btnCancelarCita = document.getElementById('btn-cancelar-cita');
 
   let citaActual = null;
 
@@ -33,22 +34,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const datos = await peticionApi(`/api/publico?${query.toString()}`);
       citaActual = datos.cita;
 
-      const { fechaTexto, horaTexto } = formatearFechaHoraChile(citaActual.fecha_hora_inicio);
+      const { fechaTexto, horaTexto: horaIni } = formatearFechaHoraChile(citaActual.fecha_hora_inicio);
+      const { horaTexto: horaFin } = formatearFechaHoraChile(citaActual.fecha_hora_fin);
 
-      document.getElementById('comp-codigo').textContent = citaActual.codigo_reserva;
-      document.getElementById('comp-estado').textContent = NOMBRES_ESTADO[citaActual.estado] || citaActual.estado;
-      document.getElementById('comp-local').textContent = `${citaActual.nombre_local} (${citaActual.direccion}, ${citaActual.comuna_nombre})`;
-      document.getElementById('comp-servicio').textContent = citaActual.servicio_nombre;
-      document.getElementById('comp-mascota').textContent = `${citaActual.mascota_nombre} (${citaActual.mascota_raza})`;
-      document.getElementById('comp-fecha-hora').textContent = `${fechaTexto} a las ${horaTexto} hrs`;
-      document.getElementById('comp-duracion').textContent = `${citaActual.duracion_estimada_min} minutos aprox.`;
-      document.getElementById('comp-precio').textContent = `${formatearPesos(citaActual.precio_referencial)} (pago presencial en el local)`;
+      document.getElementById('comprobante-codigo').textContent = citaActual.codigo_reserva;
+      document.getElementById('detalle-estado').textContent = NOMBRES_ESTADO[citaActual.estado] || citaActual.estado;
+      document.getElementById('detalle-local').textContent = citaActual.nombre_local;
+      document.getElementById('detalle-direccion').textContent = `${citaActual.direccion}, ${citaActual.comuna_nombre}`;
+      document.getElementById('detalle-servicio').textContent = citaActual.servicio_nombre;
+      document.getElementById('detalle-mascota').textContent = `${citaActual.mascota_nombre} (${citaActual.mascota_raza})`;
+      document.getElementById('detalle-fecha').textContent = fechaTexto;
+      document.getElementById('detalle-horario').textContent = `${horaIni} a ${horaFin} hrs (${citaActual.duracion_estimada_min} min aprox.)`;
+      document.getElementById('detalle-precio').textContent = `${formatearPesos(citaActual.precio_referencial)} (pago presencial en el local)`;
 
       if (btnCancelarCita) {
         btnCancelarCita.style.display = citaActual.estado === 'confirmada' ? 'inline-block' : 'none';
       }
 
-      tarjetaComprobante.style.display = 'block';
+      if (seccionDetalle) {
+        seccionDetalle.classList.remove('panel-oculto');
+      }
 
       if (esRecienCreada) {
         mostrarMensaje(
@@ -58,9 +63,26 @@ document.addEventListener('DOMContentLoaded', () => {
         );
       }
     } catch (error) {
-      tarjetaComprobante.style.display = 'none';
+      if (seccionDetalle) {
+        seccionDetalle.classList.add('panel-oculto');
+      }
       mostrarMensaje(contenedorAlerta, error.message);
     }
+  }
+
+  if (btnCopiarCodigo) {
+    btnCopiarCodigo.addEventListener('click', async () => {
+      if (!citaActual) return;
+      try {
+        await navigator.clipboard.writeText(citaActual.codigo_reserva);
+        btnCopiarCodigo.textContent = '¡Copiado!';
+        setTimeout(() => {
+          btnCopiarCodigo.textContent = 'Copiar código';
+        }, 2000);
+      } catch {
+        mostrarMensaje(contenedorAlerta, `Tu código es: ${citaActual.codigo_reserva}`, 'exito');
+      }
+    });
   }
 
   const params = new URLSearchParams(window.location.search);
