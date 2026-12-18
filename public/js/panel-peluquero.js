@@ -87,6 +87,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
     }
 
+    document.querySelectorAll('input[name="dias_atencion"]').forEach((casilla) => {
+      const fila = horarios.find((h) => String(h.dia_semana) === casilla.value);
+      casilla.checked = Boolean(fila && fila.activo);
+    });
+
     const diaActivo = horarios.find((h) => h.activo) || horarios[1];
     if (diaActivo) {
       document.getElementById('hora-apertura').value = diaActivo.hora_apertura.slice(0, 5);
@@ -262,10 +267,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       try {
         const datos = new FormData(formHorarios);
+        const diasAtencion = datos.getAll('dias_atencion').map(Number);
         const respuesta = await peticionApi('/api/peluquero?accion=configuracion', {
           metodo: 'PATCH',
           cuerpo: {
             tipo: 'jornada',
+            dias_atencion: diasAtencion,
             hora_apertura: datos.get('hora_apertura'),
             hora_cierre: datos.get('hora_cierre'),
             colacion_inicio: datos.get('colacion_inicio') || null,

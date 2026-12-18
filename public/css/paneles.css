@@ -28,7 +28,7 @@
   color: var(--color-texto-suave);
 }
 
-/* Barra para compartir el enlace único del peluquero */
+/* Barra para compartir el enlace Ãºnico del peluquero */
 .barra-enlace-publico {
   background-color: var(--color-primario-suave);
   border: 1px solid var(--color-borde);
@@ -50,7 +50,7 @@
   word-break: break-all;
 }
 
-/* Navegación por pestañas dentro de los paneles */
+/* NavegaciÃ³n por pestaÃ±as dentro de los paneles */
 .pestanas-panel {
   display: flex;
   flex-wrap: wrap;
@@ -157,7 +157,7 @@
   color: var(--color-error);
 }
 
-/* Etiquetas de características de la mascota */
+/* Etiquetas de caracterí­sticas de la mascota */
 .fila-etiquetas-mascota {
   display: flex;
   flex-wrap: wrap;
@@ -219,3 +219,16 @@
 .boton-peligro:hover {
   background-color: var(--color-error-fondo);
 }
+
+/* Selector de dí­as de atención */
+.grupo-dias-atencion { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+.grupo-dias-atencion legend { font-weight: 600; margin-bottom: 0.5rem; padding: 0; }
+.fila-chips-dias { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip-dia { position: relative; cursor: pointer; }
+.chip-dia input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip-dia span {
+  display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid #c9ced6;
+  border-radius: 999px; font-size: 0.9rem; background: #fff; user-select: none;
+}
+.chip-dia input:checked + span { background: var(--color-primario, #2f6f5e); border-color: var(--color-primario, #2f6f5e); color: #fff; }
+.chip-dia input:focus-visible + span { outline: 2px solid var(--color-primario, #2f6f5e); outline-offset: 2px; }

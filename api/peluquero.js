@@ -194,6 +194,13 @@ export async function PATCH(peticion) {
         const colacionInicio = cuerpo.colacion_inicio ? String(cuerpo.colacion_inicio) : null;
         const colacionFin = cuerpo.colacion_fin ? String(cuerpo.colacion_fin) : null;
         const anticipacion = Number(cuerpo.anticipacion_min_horas);
+        const diasAtencion = Array.isArray(cuerpo.dias_atencion)
+          ? [...new Set(cuerpo.dias_atencion.map(Number))]
+          : [];
+
+        if (diasAtencion.length === 0 || !diasAtencion.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) {
+          return Response.json({ error: 'Selecciona al menos un dia de atencion.' }, { status: 400 });
+        }
 
         if (!/^\d{2}:\d{2}$/.test(horaApertura) || !/^\d{2}:\d{2}$/.test(horaCierre) || horaCierre <= horaApertura) {
           return Response.json({ error: 'La hora de cierre debe ser posterior a la apertura.' }, { status: 400 });
@@ -208,11 +215,12 @@ export async function PATCH(peticion) {
         await sql`UPDATE peluqueros SET anticipacion_min_horas = ${anticipacion} WHERE id = ${usuario.id}`;
         await sql`
           UPDATE horarios_disponibilidad
-          SET hora_apertura = ${horaApertura}, hora_cierre = ${horaCierre},
+          SET activo = (dia_semana = ANY(${diasAtencion}::int[])),
+              hora_apertura = ${horaApertura}, hora_cierre = ${horaCierre},
               colacion_inicio = ${colacionInicio}, colacion_fin = ${colacionFin}
-          WHERE peluquero_id = ${usuario.id} AND activo = TRUE
+          WHERE peluquero_id = ${usuario.id}
         `;
-        return Response.json({ mensaje: 'Jornada laboral y anticipacion actualizadas.' });
+        return Response.json({ mensaje: 'Dias de atencion, jornada y anticipacion actualizados.' });
       }
 
       if (cuerpo.tipo === 'calibracion') {

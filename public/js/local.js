@@ -45,11 +45,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (elHorarioResumen) {
       const diasActivos = (horarios || []).filter((h) => h.activo);
       if (diasActivos.length > 0) {
-        const primerDia = NOMBRES_DIAS[diasActivos[0].dia_semana];
-        const ultimoDia = NOMBRES_DIAS[diasActivos[diasActivos.length - 1].dia_semana];
-        const apertura = diasActivos[0].hora_apertura.slice(0, 5);
-        const cierre = diasActivos[0].hora_cierre.slice(0, 5);
-        elHorarioResumen.textContent = `Horario habitual: ${primerDia} a ${ultimoDia}, ${apertura} a ${cierre} hrs (Anticipación mín: ${local.anticipacion_min_horas}h)`;
+        // Orden lunes a domingo (dia_semana 0 = domingo)
+        const ordenados = [...diasActivos].sort((a, b) => ((a.dia_semana + 6) % 7) - ((b.dia_semana + 6) % 7));
+        const listaDias = ordenados.map((h) => NOMBRES_DIAS[h.dia_semana]).join(', ');
+        const apertura = ordenados[0].hora_apertura.slice(0, 5);
+        const cierre = ordenados[0].hora_cierre.slice(0, 5);
+        elHorarioResumen.textContent = `Horario habitual: ${listaDias}, ${apertura} a ${cierre} hrs (Anticipación mín: ${local.anticipacion_min_horas}h)`;
       } else {
         elHorarioResumen.textContent = 'Horario habitual: Consultar disponibilidad en el calendario';
       }
